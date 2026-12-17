@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ deck['name'] }} - {{ t('btn_study') }}{% endblock %}
+{% block content %}
+<section class="study">
+  {% include "study/_top.html" %}
+
+  {% if mode != 'listen' %}
+  <div class="type-card">
+    {% if card['image_filename'] %}
+      <img src="{{ url_for('main.uploaded_file', filename=card['image_filename']) }}" alt="">
+    {% endif %}
+    <div class="big">{{ card['front'] }}</div>
+  </div>
+  {% endif %}
+
+  <div class="result {{ 'result-ok' if data.correct else 'result-bad' }}" role="status">
+    <h2>{{ t('study_correct') if data.correct else t('study_wrong') }}</h2>
+    <p><span class="muted">{{ t('study_your_answer') }}:</span> <strong>{{ data.typed }}</strong></p>
+    {% if mode == 'listen' %}
+      {% if data.typo %}<p class="typo-note">{{ t('listen_typo') }}</p>{% endif %}
+      <p><span class="muted">{{ t('listen_what_was_said') }}:</span> <strong>{{ card['front'] }}</strong></p>
+      <p><span class="muted">{{ t('listen_translation') }}:</span> <strong>{{ card['back'] }}</strong></p>
+      {% if card['image_filename'] %}
+        <img class="result-img" src="{{ url_for('main.uploaded_file', filename=card['image_filename']) }}" alt="">
+      {% endif %}
+    {% elif not data.correct %}
+      <p><span class="muted">{{ t('study_right_answer') }}:</span> <strong>{{ card['back'] }}</strong></p>
+    {% endif %}
+    {% if card['example'] %}<p class="muted">{{ card['example'] }}</p>{% endif %}
+    {% if not practice %}
+    <p class="small muted">{{ t('study_box') }} {{ card['box'] }} &middot; {{ t('study_next_review') }}: {{ card['next_review'] }}</p>
+    {% endif %}
+  </div>
+
+  <div class="actions center-actions">
+    <a class="btn" id="next-card" href="{{ url_for('study.study', deck_id=deck['id'], mode=mode, practice=1 if practice else None) }}">{{ t('btn_next_card') }}</a>
+  </div>
+</section>
+{% endblock %}

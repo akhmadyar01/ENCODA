@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ t('test_result_title') }} - {{ exam['deck_name'] }}{% endblock %}
+{% block content %}
+<section class="panel center score-panel">
+  <p class="muted">{{ exam['deck_name'] }}</p>
+  <h1>{{ t('test_score') }}</h1>
+  <div class="score-big"><span data-count="{{ exam['score']|round|int }}">{{ '%g' % exam['score'] }}</span> / {{ '%g' % exam['max_score'] }}</div>
+  <div class="bar"><div class="bar-fill" style="--pct: {{ percent }}%"></div></div>
+  <p><strong>{{ percent }}%</strong> &middot; {{ t(verdict) }}</p>
+  <p class="muted small">{{ t('test_time_used') }}: {{ used_minutes }}:{{ '%02d' % used_seconds }} / {{ exam['duration_minutes'] }}:00</p>
+</section>
+
+<section class="panel">
+  <h3>{{ t('test_review_topics') }}</h3>
+  {% if topics.cards %}
+    {% if topics.tags %}
+      <p>{{ t('test_review_tags') }}:
+        {% for tag in topics.tags %}<span class="chip chip-accent">{{ tag }}</span> {% endfor %}</p>
+    {% endif %}
+    <p class="muted">{{ t('test_review_cards') }}:</p>
+    <ul class="topic-list">{% for text in topics.cards %}<li>{{ text }}</li>{% endfor %}</ul>
+  {% else %}
+    <p>{{ t('test_all_good') }}</p>
+  {% endif %}
+  <div class="actions">
+    {% if deck_alive %}
+      <a class="btn" href="{{ url_for('study.study', deck_id=exam['deck_id'], mode='flip') }}">{{ t('btn_study_review') }}</a>
+      <a class="btn btn-ghost" href="{{ url_for('exam.setup', deck_id=exam['deck_id']) }}">{{ t('btn_try_again') }}</a>
+    {% endif %}
+  </div>
+</section>
+
+<h3>{{ t('test_review_answers') }}</h3>
+{% for q in questions %}
+  <section class="panel review review-{{ q['status'] }}" style="--i: {{ loop.index0 }}">
+    <div class="q-head">
+      <span class="chip">{{ t('test_q') }} {{ loop.index }}</span>
+      <span class="chip {{ 'chip-accent' if q['status'] == 'correct' else '' }}">{{ '%g' % q['earned'] }} / {{ '%g' % q['points'] }} {{ t('test_pts') }}</span>
+      <span class="status-{{ q['status'] }}">{{ t('test_status_' ~ q['status']) }}</span>
+    </div>
+    {% if q['qtype'] == 'match' %}
+      {% set order = q['payload']['order'] %}
+      {% for pair in q['payload']['pairs'] %}
+        {% set picked = (q['answer'][loop.index0] if q['answer'] and q['answer']|length > loop.index0 else '') %}
+        <div class="match-review">
+          <strong>{{ pair['front'] }}</strong> &rarr;
+          <span>{{ q['payload']['pairs'][order[picked|int]]['back'] if picked != '' and picked|int < order|length else t('test_no_answer') }}</span>
+          {% if picked == '' or order[picked|int] != loop.index0 %}
+            <span class="muted">({{ t('test_correct_answer') }}: {{ pair['back'] }})</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="q-text">{{ q['payload']['front'] }}</div>
+      {% if q['qtype'] == 'mc' %}
+        {% set picked = q['answer'] %}
+        <p><span class="muted">{{ t('test_your_answer') }}:</span>
+          {{ q['payload']['options'][picked|int] if picked not in (none, '') and picked|int < q['payload']['options']|length else t('test_no_answer') }}</p>
+      {% else %}
+        <p><span class="muted">{{ t('test_your_answer') }}:</span> {{ q['answer'] if q['answer'] else t('test_no_answer') }}</p>
+      {% endif %}
+      {% if q['status'] != 'correct' %}
+        <p><span class="muted">{{ t('test_correct_answer') }}:</span> <strong>{{ q['payload']['back'] }}</strong></p>
+      {% endif %}
+    {% endif %}
+  </section>
+{% endfor %}
+{% endblock %}

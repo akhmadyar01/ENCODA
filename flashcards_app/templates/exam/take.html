@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ t('test_title') }} - {{ exam['deck_name'] }}{% endblock %}
+{% block content %}
+<div class="exam-bar" id="exam-bar" data-left="{{ left }}">
+  <strong>{{ exam['deck_name'] }}</strong>
+  <span>{{ t('test_time_left') }}: <strong id="exam-timer" class="timer">--:--</strong></span>
+  <span class="muted">{{ t('test_max_points') }}: {{ '%g' % exam['max_score'] }}</span>
+</div>
+
+<form method="post" action="{{ url_for('exam.submit', exam_id=exam['id']) }}" id="exam-form"
+      data-confirm="{{ t('test_confirm_finish') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for q in questions %}
+    {% set key = 'q' ~ q['id'] %}
+    <section class="panel question" style="--i: {{ loop.index0 }}">
+      <div class="q-head">
+        <span class="chip">{{ t('test_q') }} {{ loop.index }} / {{ questions|length }}</span>
+        <span class="chip chip-accent">{{ '%g' % q['points'] }} {{ t('test_pts') }}</span>
+        <span class="muted small">{{ t('type_' ~ q['qtype']) }}</span>
+      </div>
+
+      {% if q['qtype'] == 'mc' %}
+        <div class="q-text">{{ q['payload']['front'] }}</div>
+        {% for option in q['payload']['options'] %}
+          <label class="option">
+            <input type="radio" name="{{ key }}" value="{{ loop.index0 }}">
+            <span>{{ option }}</span>
+          </label>
+        {% endfor %}
+
+      {% elif q['qtype'] == 'open' %}
+        <div class="q-text">{{ q['payload']['front'] }}</div>
+        <textarea name="{{ key }}" rows="3" maxlength="600" placeholder="{{ t('q_open_hint') }}"></textarea>
+
+      {% else %}
+        <p class="muted small">{{ t('q_match_hint') }}</p>
+        <ol class="match-right" type="A">
+          {% for idx in q['payload']['order'] %}<li>{{ q['payload']['pairs'][idx]['back'] }}</li>{% endfor %}
+        </ol>
+        {% for pair in q['payload']['pairs'] %}
+          {% set left_i = loop.index0 %}
+          <div class="match-row">
+            <span class="match-left">{{ pair['front'] }}</span>
+            <select name="{{ key }}_{{ left_i }}">
+              <option value="">{{ t('match_choose') }}</option>
+              {% for idx in q['payload']['order'] %}
+                <option value="{{ loop.index0 }}">{{ 'ABCDEFGH'[loop.index0] }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </section>
+  {% endfor %}
+  <div class="actions"><button type="submit" class="btn">&#10003; {{ t('btn_finish_test') }}</button></div>
+</form>
+{% endblock %}

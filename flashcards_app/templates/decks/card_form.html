@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, textarea with context %}
+{% set title_key = 'card_edit_title' if editing else 'card_new_title' %}
+{% block title %}{{ t(title_key) }} - {{ t('app_name') }}{% endblock %}
+{% block content %}
+<p><a class="back" href="{{ url_for('decks.deck_detail', deck_id=deck['id']) }}">&larr; {{ deck['name'] }}</a></p>
+<section class="panel narrow">
+  <h1>{{ t(title_key) }}</h1>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ textarea('front', 'field_front', errors, form, rows=2, maxlength=200) }}
+    {{ textarea('back', 'field_back', errors, form, rows=3, maxlength=500) }}
+    {{ textarea('example', 'field_example', errors, form, rows=2, maxlength=300) }}
+    {{ field('tags', 'field_tags', errors, form, maxlength=100) }}
+
+    <div class="field {{ 'has-error' if errors.get('image') else '' }}">
+      <label for="image">{{ t('field_image') }}</label>
+      {% if editing and card and card['image_filename'] %}
+        <img class="preview" src="{{ url_for('main.uploaded_file', filename=card['image_filename']) }}" alt="">
+        <label class="check">
+          <input type="checkbox" name="remove_image">
+          <span>{{ t('field_remove_image') }}</span>
+        </label>
+      {% endif %}
+      <input id="image" name="image" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+      {% if errors.get('image') %}<small class="error">{{ t(errors['image']) }}</small>{% endif %}
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="btn">{{ t('btn_save') }}</button>
+      <a class="btn btn-ghost" href="{{ url_for('decks.deck_detail', deck_id=deck['id']) }}">{{ t('btn_cancel') }}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

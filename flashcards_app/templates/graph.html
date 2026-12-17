@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ t('graph_title') }} - {{ t('app_name') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t('graph_title') }}</h1></div>
+<p class="muted">{{ t('graph_intro') }}</p>
+
+<form class="panel filters graph-tools" method="get" action="{{ url_for('constellation.page') }}">
+  <label>{{ t('filter_deck') }}
+    <select name="deck" id="graph-deck">
+      <option value="">{{ t('filter_all_decks') }}</option>
+      {% for d in decks %}
+        <option value="{{ d['id'] }}" {{ 'selected' if d['id'] == deck_id }}>{{ d['name'] }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="grow">{{ t('graph_search') }}
+    <input type="text" id="graph-search" maxlength="60" autocomplete="off">
+  </label>
+  <noscript><button class="btn" type="submit">{{ t('btn_show') }}</button></noscript>
+</form>
+
+<div class="graph-legend small" aria-label="{{ t('graph_legend') }}">
+  <span class="muted">{{ t('graph_legend') }}:</span>
+  {% for n in range(1, 6) %}<span class="legend-star" data-box="{{ n }}"><i></i>{{ n }}</span>{% endfor %}
+</div>
+<div class="chips" id="graph-tags" aria-label="{{ t('graph_tags') }}"></div>
+
+<div class="sky-wrap">
+  <div id="sky" class="sky"
+       data-src="{{ url_for('constellation.data', deck=deck_id) if deck_id else url_for('constellation.data') }}"
+       data-deck-url="{{ url_for('decks.deck_detail', deck_id=0) }}"
+       data-i18n='{{ {
+         "box": t("study_box"), "of": t("graph_of"), "deck": t("graph_deck"),
+         "open_deck": t("graph_open_deck"), "cards": t("label_cards"), "close": t("graph_close"),
+         "empty": t("graph_empty"), "no_match": t("graph_no_match"), "truncated": t("graph_truncated"),
+         "back": t("graph_back"), "example": t("graph_example"), "tags": t("graph_tags"),
+         "loading": t("graph_loading"), "error": t("graph_error")
+       }|tojson }}'>
+    <canvas id="sky-canvas" role="img" aria-label="{{ t('graph_title') }}"></canvas>
+    <div class="sky-controls">
+      <button type="button" id="zoom-in" aria-label="{{ t('graph_zoom_in') }}">+</button>
+      <button type="button" id="zoom-out" aria-label="{{ t('graph_zoom_out') }}">&minus;</button>
+      <button type="button" id="zoom-reset" aria-label="{{ t('graph_zoom_reset') }}">&#9678;</button>
+    </div>
+    <p class="sky-message" id="sky-message">{{ t('graph_loading') }}</p>
+    <aside class="sky-panel" id="sky-panel" hidden></aside>
+  </div>
+</div>
+<p class="muted small" id="graph-note" hidden></p>
+
+<details class="panel graph-list">
+  <summary>{{ t('graph_list') }}</summary>
+  <ul id="graph-list-items"></ul>
+</details>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/graph.js') }}"></script>{% endblock %}

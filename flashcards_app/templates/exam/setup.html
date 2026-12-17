@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ t('test_title') }} - {{ deck['name'] }}{% endblock %}
+{% block content %}
+<p><a class="back" href="{{ url_for('decks.deck_detail', deck_id=deck['id']) }}">&larr; {{ deck['name'] }}</a></p>
+<section class="panel narrow">
+  <h1>{{ t('test_title') }}: {{ deck['name'] }}</h1>
+  <p class="muted">{{ t('test_setup_intro') }}</p>
+  {% if errors.get('general') %}<p class="error">{{ t(errors['general']) }}</p>{% endif %}
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field {{ 'has-error' if errors.get('minutes') else '' }}">
+      <label for="minutes">{{ t('test_duration') }}</label>
+      <input id="minutes" name="minutes" type="number" min="1" max="180" value="{{ form.get('minutes', '') }}">
+      {% if errors.get('minutes') %}<small class="error">{{ t(errors['minutes']) }}</small>{% endif %}
+    </div>
+    <div class="field {{ 'has-error' if errors.get('count') else '' }}">
+      <label for="count">{{ t('test_count') }} ({{ t('label_cards') }}: {{ card_count }})</label>
+      <input id="count" name="count" type="number" min="1" max="50" value="{{ form.get('count', '') }}">
+      {% if errors.get('count') %}<small class="error">{{ t(errors['count']) }}</small>{% endif %}
+    </div>
+
+    <div class="field {{ 'has-error' if errors.get('types') else '' }}">
+      <span class="label">{{ t('test_types') }}</span>
+      {% for qtype in ['mc', 'open', 'match'] %}
+        {% set ok = qtype in available %}
+        <div class="type-row {{ '' if ok else 'is-disabled' }}">
+          <label class="check">
+            <input type="checkbox" name="use_{{ qtype }}" {{ 'checked' if form.get('use_' ~ qtype) and ok else '' }} {{ '' if ok else 'disabled' }}>
+            <span>{{ t('type_' ~ qtype) }}</span>
+          </label>
+          <span class="points-input">
+            <input type="number" name="points_{{ qtype }}" min="0.5" max="20" step="0.5"
+                   value="{{ form.get('points_' ~ qtype, defaults[qtype]) }}" {{ '' if ok else 'disabled' }}
+                   aria-label="{{ t('test_points') }}">
+            <span class="muted small">{{ t('test_points') }}</span>
+          </span>
+          {% if not ok %}<small class="muted">{{ t('test_need_cards') }}</small>{% endif %}
+          {% if errors.get('points_' ~ qtype) %}<small class="error">{{ t(errors['points_' ~ qtype]) }}</small>{% endif %}
+        </div>
+      {% endfor %}
+      {% if errors.get('types') %}<small class="error">{{ t(errors['types']) }}</small>{% endif %}
+    </div>
+
+    <p class="muted small">{{ t('test_open_note') }}</p>
+    <div class="actions">
+      <button type="submit" class="btn">&#9201; {{ t('btn_start_test') }}</button>
+      <a class="btn btn-ghost" href="{{ url_for('decks.deck_detail', deck_id=deck['id']) }}">{{ t('btn_cancel') }}</a>
+    </div>
+  </form>
+</section>
+
+{% if history %}
+<section class="panel narrow">
+  <h3>{{ t('test_history') }}</h3>
+  <ul class="history">
+    {% for e in history %}
+      <li><a href="{{ url_for('exam.result', exam_id=e['id']) }}">{{ e['finished_at'][:16].replace('T', ' ') }}</a>
+        <strong>{{ '%g' % e['score'] }} / {{ '%g' % e['max_score'] }}</strong></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

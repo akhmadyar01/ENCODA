@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field with context %}
+{% block title %}{{ t('forgot_title') }} - {{ t('app_name') }}{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>{{ t('forgot_title') }}</h1>
+  <p class="muted">{{ t('forgot_text') }}</p>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ field('email', 'field_email', errors, form, type='email', autocomplete='email') }}
+    <button type="submit" class="btn btn-block">{{ t('btn_forgot') }}</button>
+  </form>
+
+  {% if submitted %}
+    <div class="notice">
+      <p>{{ t('forgot_result') }}</p>
+      {% if reset_link %}
+        <p><a class="btn btn-small" id="reset-link" href="{{ reset_link }}">{{ t('forgot_open_link') }}</a></p>
+        <p class="muted small">{{ t('forgot_demo_note') }}</p>
+      {% endif %}
+    </div>
+  {% endif %}
+  <p class="muted center"><a href="{{ url_for('auth.login') }}">{{ t('back_to_login') }}</a></p>
+</section>
+{% endblock %}

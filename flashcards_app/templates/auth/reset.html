@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field with context %}
+{% block title %}{{ t('reset_title') }} - {{ t('app_name') }}{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>{{ t('reset_title') }}</h1>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ field('password', 'field_password', errors, {}, type='password', autocomplete='new-password', hint='hint_password') }}
+    {{ field('password2', 'field_password2', errors, {}, type='password', autocomplete='new-password') }}
+    <button type="submit" class="btn btn-block">{{ t('btn_reset') }}</button>
+  </form>
+</section>
+{% endblock %}

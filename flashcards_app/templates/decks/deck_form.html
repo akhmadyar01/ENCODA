@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field, textarea with context %}
+{% set title_key = 'deck_edit_title' if editing else 'deck_new_title' %}
+{% block title %}{{ t(title_key) }} - {{ t('app_name') }}{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>{{ t(title_key) }}</h1>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ field('name', 'field_deck_name', errors, form, maxlength=60) }}
+    {{ textarea('description', 'field_description', errors, form, rows=3, maxlength=300) }}
+    {{ field('category', 'field_category', errors, form, maxlength=40) }}
+
+    <div class="field">
+      <span class="label">{{ t('field_color') }}</span>
+      <div class="swatches">
+        {% for color in colors %}
+          <label class="swatch" style="--swatch: {{ color }}">
+            <input type="radio" name="color" value="{{ color }}"
+                   {{ 'checked' if form.get('color') == color else '' }}>
+            <span></span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" name="is_public" {{ 'checked' if form.get('is_public') else '' }}>
+      <span>{{ t('field_public') }}</span>
+    </label>
+
+    <div class="actions">
+      <button type="submit" class="btn">{{ t('btn_save') }}</button>
+      <a class="btn btn-ghost"
+         href="{{ url_for('decks.deck_detail', deck_id=deck['id']) if editing else url_for('decks.dashboard') }}">{{ t('btn_cancel') }}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

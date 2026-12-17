@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import speak_button with context %}
+{% block title %}{{ deck['name'] }} - {{ t('btn_study') }}{% endblock %}
+{% block content %}
+<section class="study">
+  {% include "study/_top.html" %}
+
+  <div class="flip-scene" id="flip-scene" role="button" tabindex="0" aria-label="{{ t('study_tap_flip') }}">
+    <div class="flip-card">
+      <div class="face face-front">
+        {% if card['image_filename'] %}
+          <img src="{{ url_for('main.uploaded_file', filename=card['image_filename']) }}" alt="">
+        {% endif %}
+        <div class="big">{{ card['front'] }} {{ speak_button(card['front']) }}</div>
+        <div class="hint">{{ t('study_tap_flip') }}</div>
+      </div>
+      <div class="face face-back">
+        <div class="big">{{ card['back'] }}</div>
+        {% if card['example'] %}<div class="sub">{{ card['example'] }} {{ speak_button(card['example']) }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <form method="post" action="{{ url_for('study.answer', deck_id=deck['id'], practice=1 if practice else None) }}"
+        class="answer-buttons" id="answer-buttons">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="card_id" value="{{ card['id'] }}">
+    <button type="submit" name="correct" value="0" id="btn-wrong" class="btn btn-danger">{{ t('study_didnt_know') }}</button>
+    <button type="submit" name="correct" value="1" id="btn-right" class="btn btn-know">{{ t('study_knew') }}</button>
+  </form>
+  <p class="muted center small">{{ t('study_shortcuts') }}</p>
+</section>
+{% endblock %}

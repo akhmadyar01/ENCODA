@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ deck['name'] }} - {{ t('btn_study') }}{% endblock %}
+{% block content %}
+<section class="study">
+  {% include "study/_top.html" %}
+
+  <div class="type-card">
+    {% if card['image_filename'] %}
+      <img src="{{ url_for('main.uploaded_file', filename=card['image_filename']) }}" alt="">
+    {% endif %}
+    <div class="big">{{ card['front'] }}</div>
+  </div>
+
+  <form method="post" action="{{ url_for('study.check', deck_id=deck['id'], practice=1 if practice else None) }}" class="type-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="card_id" value="{{ card['id'] }}">
+    <input type="text" name="answer" id="answer" maxlength="300" autofocus autocomplete="off"
+           autocapitalize="off" spellcheck="false" placeholder="{{ t('study_type_prompt') }}">
+    <button type="submit" class="btn">{{ t('btn_check') }}</button>
+  </form>
+</section>
+{% endblock %}

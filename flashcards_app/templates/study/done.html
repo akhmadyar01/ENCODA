@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import goal_bar with context %}
+{% block title %}{{ deck['name'] }} - {{ t('btn_study') }}{% endblock %}
+{% block content %}
+<section class="study">
+  <p><a class="back" href="{{ url_for('decks.deck_detail', deck_id=deck['id']) }}">&larr; {{ deck['name'] }}</a></p>
+  {{ goal_bar(goal) }}
+  <div class="panel center study-done">
+    <div class="done-icon">&#10003;</div>
+    {% if empty %}
+      <h1>{{ t('study_empty_deck') }}</h1>
+      <div class="actions center-actions">
+        <a class="btn" href="{{ url_for('decks.card_new', deck_id=deck['id']) }}">+ {{ t('btn_add_card') }}</a>
+      </div>
+    {% else %}
+      <h1>{{ t('study_done_title') }}</h1>
+      <p class="muted">{{ t('study_done_text') }}</p>
+      <p class="muted small">{{ t('practice_why') }}</p>
+      {% if next_review %}<p>{{ t('study_next_review') }}: <strong>{{ next_review }}</strong></p>{% endif %}
+      <div class="actions center-actions">
+        <a class="btn btn-ghost" href="{{ url_for('study.study', deck_id=deck['id'], mode=mode, practice=1) }}">&#8635; {{ t('practice_btn') }}</a>
+        <a class="btn" href="{{ url_for('decks.dashboard') }}">{{ t('back_to_decks') }}</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

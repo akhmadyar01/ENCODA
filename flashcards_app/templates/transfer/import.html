@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ t('import_title') }} - {{ t('app_name') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('import_title') }}</h1>
+  <a class="btn btn-ghost" href="{{ url_for('transfer.export_all') }}">&#8681; {{ t('btn_export_all') }}</a>
+</div>
+
+{% if report %}
+<section class="panel report">
+  <h3>{{ t('import_done') }}: {{ report.imported }} {{ t('import_cards_word') }}</h3>
+  <ul>
+    {% for d in report.decks %}
+      <li><a href="{{ url_for('decks.deck_detail', deck_id=d.id) }}">{{ d.name }}</a> - {{ d.count }}</li>
+    {% endfor %}
+  </ul>
+  {% if report.skipped.invalid or report.skipped.duplicate or report.skipped.limit %}
+    <p class="muted">{{ t('import_skipped') }}:
+      {% if report.skipped.invalid %}{{ report.skipped.invalid }} {{ t('import_skip_invalid') }}; {% endif %}
+      {% if report.skipped.duplicate %}{{ report.skipped.duplicate }} {{ t('import_skip_duplicate') }}; {% endif %}
+      {% if report.skipped.limit %}{{ report.skipped.limit }} {{ t('import_skip_limit') }}{% endif %}</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="panel narrow">
+  {% if errors.get('general') %}<p class="error">{{ t(errors['general']) }}</p>{% endif %}
+  <p class="muted">{{ t('import_intro') }}</p>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="field">
+      <label for="target">{{ t('import_target') }}</label>
+      <select id="target" name="target">
+        <option value="new" {{ 'selected' if form.target == 'new' }}>{{ t('import_new_deck') }}</option>
+        {% for d in decks %}
+          <option value="{{ d['id'] }}" {{ 'selected' if form.target|string == d['id']|string }}>{{ d['name'] }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field {{ 'has-error' if errors.get('new_name') else '' }}">
+      <label for="new_name">{{ t('import_new_name') }}</label>
+      <input type="text" id="new_name" name="new_name" maxlength="60" value="{{ form.new_name }}">
+      {% if errors.get('new_name') %}<small class="error">{{ t(errors['new_name']) }}</small>{% endif %}
+    </div>
+    <div class="field">
+      <label for="format">{{ t('import_format') }}</label>
+      <select id="format" name="format">
+        {% for f in formats %}
+          <option value="{{ f }}" {{ 'selected' if form.format == f }}>{{ t('format_' ~ f) }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field {{ 'has-error' if errors.get('extra_tags') else '' }}">
+      <label for="extra_tags">{{ t('import_extra_tags') }}</label>
+      <input type="text" id="extra_tags" name="extra_tags" maxlength="100" value="{{ form.extra_tags }}">
+      <small class="hint">{{ t('import_extra_tags_hint') }}</small>
+      {% if errors.get('extra_tags') %}<small class="error">{{ t(errors['extra_tags']) }}</small>{% endif %}
+    </div>
+    <div class="field">
+      <label for="file">{{ t('import_file') }}</label>
+      <input id="file" name="file" type="file" accept=".csv,.json,.txt,.tsv">
+    </div>
+    <div class="field">
+      <label for="text">{{ t('import_text') }}</label>
+      <textarea id="text" name="text" rows="6" placeholder="{{ t('import_placeholder') }}">{{ form.text }}</textarea>
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn">&#8679; {{ t('btn_import') }}</button>
+      <a class="btn btn-ghost" href="{{ url_for('decks.dashboard') }}">{{ t('btn_cancel') }}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

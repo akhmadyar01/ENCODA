@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ deck['name'] }} - {{ t('explore_title') }}{% endblock %}
+{% block content %}
+<p><a class="back" href="{{ url_for('explore.index') }}">&larr; {{ t('explore_title') }}</a></p>
+<section class="deck-header" style="--deck-color: {{ deck['color'] }}">
+  <div class="deck-stripe"></div>
+  <div class="deck-body">
+    <h1>{{ deck['name'] }}</h1>
+    <div class="chips">
+      {% if deck['category'] %}<span class="chip">{{ deck['category'] }}</span>{% endif %}
+      <span class="chip chip-accent">{{ total }} {{ t('label_cards') }}</span>
+    </div>
+    {% if deck['description'] %}<p class="muted">{{ deck['description'] }}</p>{% endif %}
+    <p class="muted small">{{ t('explore_by') }} {{ deck['username'] }}
+      {% if deck['copies'] %}&middot; {{ t('explore_copies') }}: {{ deck['copies'] }}{% endif %}</p>
+    <div class="actions">
+      {% if mine %}
+        <a class="btn btn-ghost" href="{{ url_for('decks.deck_detail', deck_id=deck['id']) }}">{{ t('explore_your_deck') }}</a>
+      {% else %}
+        <form method="post" action="{{ url_for('explore.copy', deck_id=deck['id']) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn">&#10010; {{ t('btn_copy_deck') }}</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+<ul class="card-list">
+  {% for card in cards %}
+    <li class="card-row" style="--i: {{ loop.index0 }}">
+      <div class="card-text">
+        <div class="front">{{ card['front'] }}</div>
+        <div class="back">{{ card['back'] }}</div>
+        {% if card['example'] %}<div class="example muted">{{ card['example'] }}</div>{% endif %}
+      </div>
+    </li>
+  {% endfor %}
+</ul>
+{% if total > cards|length %}<p class="muted center">{{ t('explore_more') }}</p>{% endif %}
+{% endblock %}

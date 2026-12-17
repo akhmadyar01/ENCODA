@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ deck['name'] }} - {{ t('btn_study') }}{% endblock %}
+{% block content %}
+<section class="study">
+  {% include "study/_top.html" %}
+
+  <div class="listen" id="listen" data-text="{{ card['front'] }}" data-lang="{{ speech_lang(card['front']) }}">
+    <p class="muted center">{{ t('listen_title') }}</p>
+    <div class="listen-buttons">
+      <button type="button" class="speak-btn speak-big" hidden id="listen-play"
+              data-speak="{{ card['front'] }}" data-lang="{{ speech_lang(card['front']) }}"
+              aria-label="{{ t('listen_play') }}">&#128266;<span>{{ t('listen_repeat') }}</span></button>
+      <button type="button" class="speak-btn speak-slow btn btn-ghost btn-small" hidden
+              data-speak="{{ card['front'] }}" data-lang="{{ speech_lang(card['front']) }}"
+              data-rate="0.75">&#128034; {{ t('listen_slow') }}</button>
+    </div>
+    <p class="listen-note muted center" id="listen-blocked" hidden>{{ t('listen_blocked') }}</p>
+    <p class="listen-note error center" id="listen-unsupported" hidden>{{ t('listen_unsupported') }}</p>
+  </div>
+
+  <form method="post" action="{{ url_for('study.check', deck_id=deck['id'], practice=1 if practice else None) }}" class="type-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="card_id" value="{{ card['id'] }}">
+    <input type="hidden" name="mode" value="listen">
+    <input type="text" name="answer" id="answer" maxlength="300" autofocus autocomplete="off"
+           autocapitalize="off" spellcheck="false" placeholder="{{ t('listen_placeholder') }}">
+    <button type="submit" class="btn">{{ t('btn_check') }}</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% from "_macros.html" import goal_bar with context %}
+<div class="study-top">
+  <a class="back" href="{{ url_for('decks.deck_detail', deck_id=deck['id']) }}">&larr; {{ deck['name'] }}</a>
+  <span class="chip chip-accent">{{ t('mode_' ~ mode) }}</span>
+  {% if practice %}<span class="chip">{{ t('practice_note') }}</span>{% endif %}
+  {% if left is not none and left is defined %}<span class="muted">{{ t('study_left') }}: <strong>{{ left }}</strong></span>{% endif %}
+</div>
+{{ goal_bar(goal) }}

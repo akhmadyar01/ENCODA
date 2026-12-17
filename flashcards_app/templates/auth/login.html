@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field with context %}
+{% block title %}{{ t('login_title') }} - {{ t('app_name') }}{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>{{ t('login_title') }}</h1>
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next_url }}">
+    {{ field('login', 'field_login', errors, form, autocomplete='username') }}
+    {{ field('password', 'field_password', errors, form, type='password', autocomplete='current-password') }}
+    <button type="submit" class="btn btn-block">{{ t('btn_login') }}</button>
+  </form>
+  <p class="muted center"><a href="{{ url_for('auth.forgot') }}">{{ t('forgot_link') }}</a></p>
+  <p class="muted center">{{ t('no_account') }} <a href="{{ url_for('auth.register') }}">{{ t('nav_register') }}</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ t('stats_title') }} - {{ t('app_name') }}{% endblock %}
+{% block content %}
+<h1>{{ t('stats_title') }}</h1>
+
+<form class="panel filters" method="get" action="{{ url_for('stats.overview') }}">
+  <label>{{ t('filter_deck') }}
+    <select name="deck">
+      <option value="">{{ t('filter_all_decks') }}</option>
+      {% for d in decks %}
+        <option value="{{ d['id'] }}" {{ 'selected' if d['id'] == deck_id }}>{{ d['name'] }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>{{ t('filter_period') }}
+    <select name="days">
+      {% for p in periods %}
+        <option value="{{ p }}" {{ 'selected' if p == days }}>{{ t('period_' ~ p) }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button class="btn" type="submit">{{ t('btn_show') }}</button>
+</form>
+
+<section class="tiles">
+  <div class="tile" style="--i:0"><span class="tile-num" data-count="{{ total }}">{{ total }}</span><span class="tile-label">{{ t('stat_total') }}</span></div>
+  <div class="tile" style="--i:1"><span class="tile-num">{{ accuracy ~ '%' if accuracy is not none else '-' }}</span><span class="tile-label">{{ t('stat_accuracy') }}</span></div>
+  <div class="tile" style="--i:2"><span class="tile-num" data-count="{{ current_streak }}">{{ current_streak }}</span><span class="tile-label">{{ t('stat_streak_current') }} ({{ t('unit_days') }})</span></div>
+  <div class="tile" style="--i:3"><span class="tile-num" data-count="{{ best_streak }}">{{ best_streak }}</span><span class="tile-label">{{ t('stat_streak_best') }} ({{ t('unit_days') }})</span></div>
+</section>
+
+{% if not has_data %}
+  <p class="panel muted">{{ t('stats_empty') }}</p>
+{% endif %}
+
+<section class="panel">
+  <h3>{{ t('chart_daily') }}</h3>
+  <div class="bars" style="--n: {{ period|length }}">
+    {% for d in period %}
+      <div class="bar-col" title="{{ d.date.strftime('%d.%m') }}: {{ d.correct }} / {{ d.total }}">
+        <div class="bar-stack" style="height: {{ d.pct }}%">
+          <div class="bar-wrong" style="flex: {{ d.wrong }}"></div>
+          <div class="bar-right" style="flex: {{ d.correct }}"></div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="bar-axis"><span>{{ period[0].date.strftime('%d.%m') }}</span><span>{{ period[-1].date.strftime('%d.%m') }}</span></div>
+  <p class="legend small"><span class="dot dot-right"></span>{{ t('legend_correct') }}
+    <span class="dot dot-wrong"></span>{{ t('legend_wrong') }}</p>
+</section>
+<section class="panel">
+  <h3>{{ t('chart_accuracy') }}</h3>
+  <div class="bars" style="--n: {{ period|length }}">
+    {% for d in period %}
+      <div class="bar-col" title="{{ d.date.strftime('%d.%m') }}: {{ d.correct_pct }}%">
+        <div class="bar-stack bar-acc" style="height: {{ d.correct_pct }}%"></div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="bar-axis"><span>{{ period[0].date.strftime('%d.%m') }}</span><span>{{ period[-1].date.strftime('%d.%m') }}</span></div>
+</section>
+<section class="panel boxes-panel">
+  <h3>{{ t('chart_boxes') }}</h3>
+  <p class="muted small">{{ t('boxes_help') }}</p>
+  <div class="boxes">
+    {% for b in boxes %}
+      <div class="box">
+        <div class="box-count">{{ b.count }}</div>
+        <div class="box-track"><div class="box-bar" style="--pct: {{ b.pct }}%"></div></div>
+        <div class="box-label">{{ t('stage_' ~ b.box) }}<br>{{ t('stage_every') }} {{ b.days }} {{ t('unit_days') }}</div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <h3>{{ t('stats_hardest') }}</h3>
+  {% if hardest %}
+    <ol class="hardest">
+      {% for c in hardest %}
+        <li><a href="{{ url_for('decks.deck_detail', deck_id=c['deck_id']) }}">{{ c['front'] }}</a>
+          <span class="muted">- {{ c['back'] }} ({{ c['deck_name'] }})</span>
+          <span class="chip chip-accent">{{ c['wrong_count'] }} {{ t('col_mistakes') }}</span></li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="muted">{{ t('stats_no_hard') }}</p>
+  {% endif %}
+</section>
+{% endblock %}

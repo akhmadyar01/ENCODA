@@ -1,0 +1,41 @@
+{# Import with:  {% from "_macros.html" import field, textarea with context %} #}
+
+{% macro field(name, label, errors, form, type='text', hint=None, autocomplete=None, maxlength=None) %}
+  <div class="field {{ 'has-error' if errors.get(name) else '' }}">
+    <label for="{{ name }}">{{ t(label) }}</label>
+    <input id="{{ name }}" name="{{ name }}" type="{{ type }}"
+           value="{{ '' if type == 'password' else form.get(name, '') }}"
+           {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
+           {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}>
+    {% if hint %}<small class="hint">{{ t(hint) }}</small>{% endif %}
+    {% if errors.get(name) %}<small class="error">{{ t(errors[name]) }}</small>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro textarea(name, label, errors, form, rows=3, maxlength=None) %}
+  <div class="field {{ 'has-error' if errors.get(name) else '' }}">
+    <label for="{{ name }}">{{ t(label) }}</label>
+    <textarea id="{{ name }}" name="{{ name }}" rows="{{ rows }}"
+              {% if maxlength %}maxlength="{{ maxlength }}"{% endif %}>{{ form.get(name, '') }}</textarea>
+    {% if errors.get(name) %}<small class="error">{{ t(errors[name]) }}</small>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro goal_bar(goal) %}
+  <div class="goal">
+    <div class="goal-head">
+      <span>{{ t('goal_title') }}</span>
+      <span><strong>{{ goal.done }}</strong> / {{ goal.goal }} {{ t('goal_cards_today') }}</span>
+    </div>
+    <div class="bar"><div class="bar-fill" style="--pct: {{ goal.pct }}%"></div></div>
+    {% if goal.reached %}<small class="goal-ok">{{ t('goal_reached') }}</small>{% endif %}
+  </div>
+{% endmacro %}
+
+
+{# Speaker button. Hidden until speech.js finds that the browser can speak. #}
+{% macro speak_button(text, extra_class='') %}
+  <button type="button" class="speak-btn {{ extra_class }}" hidden
+          data-speak="{{ text }}" data-lang="{{ speech_lang(text) }}"
+          title="{{ t('speak_label') }}" aria-label="{{ t('speak_label') }}">&#128266;</button>
+{% endmacro %}

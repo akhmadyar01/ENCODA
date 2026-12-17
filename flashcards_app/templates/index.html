@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-card">
+    <div class="demo-behind" aria-hidden="true"></div>
+    <div class="flip-scene hero-flip float" id="hero-flip" role="button" tabindex="0">
+      <div class="flip-card">
+        <div class="face face-front"><div class="big">apple</div></div>
+        <div class="face face-back"><div class="big">{{ t('demo_back') }}</div></div>
+      </div>
+    </div>
+    <p class="hero-hint muted small">{{ t('hero_hint') }}</p>
+  </div>
+  <div class="hero-text">
+    <h1>{{ t('hero_title') }}</h1>
+    <p class="lead">{{ t('hero_subtitle') }}</p>
+    <div class="hero-actions">
+      <a class="btn" href="{{ url_for('auth.register') }}">{{ t('nav_register') }}</a>
+      <a class="btn btn-ghost" href="{{ url_for('auth.login') }}">{{ t('nav_login') }}</a>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <article class="panel"><h3>{{ t('feat1_title') }}</h3><p>{{ t('feat1_text') }}</p></article>
+  <article class="panel"><h3>{{ t('feat2_title') }}</h3><p>{{ t('feat2_text') }}</p></article>
+  <article class="panel"><h3>{{ t('feat3_title') }}</h3><p>{{ t('feat3_text') }}</p></article>
+</section>
+{% endblock %}

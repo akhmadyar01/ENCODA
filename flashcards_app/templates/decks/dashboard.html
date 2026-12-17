@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import goal_bar with context %}
+{% block title %}{{ t('dashboard_title') }} - {{ t('app_name') }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t('dashboard_title') }}</h1>
+  <div class="actions">
+    <a class="btn btn-ghost" href="{{ url_for('transfer.import_cards') }}">&#8679; {{ t('btn_import') }}</a>
+    <a class="btn" href="{{ url_for('decks.deck_new') }}">+ {{ t('btn_new_deck') }}</a>
+  </div>
+</div>
+
+<section class="panel goal-panel">
+  {{ goal_bar(goal) }}
+  <form method="post" action="{{ url_for('study.set_goal') }}" class="goal-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="goal">{{ t('field_goal') }}</label>
+      <input id="goal" name="goal" type="number" min="1" max="500" value="{{ goal.goal }}">
+    </div>
+    <button type="submit" class="btn btn-small btn-ghost">{{ t('btn_set_goal') }}</button>
+  </form>
+</section>
+
+{% if not decks %}
+  <section class="panel center empty">
+    <p>{{ t('dashboard_empty') }}</p>
+    <a class="btn" href="{{ url_for('decks.deck_new') }}">+ {{ t('btn_new_deck') }}</a>
+  </section>
+{% else %}
+  <div class="grid">
+    {% for deck in decks %}
+      <article class="deck-card" style="--deck-color: {{ deck['color'] }}; --i: {{ loop.index0 }}">
+        <div class="deck-stripe"></div>
+        <div class="deck-body">
+          <h2><a href="{{ url_for('decks.deck_detail', deck_id=deck['id']) }}">{{ deck['name'] }}</a></h2>
+          <div class="chips">
+            {% if deck['category'] %}<span class="chip">{{ deck['category'] }}</span>{% endif %}
+            {% if deck['is_public'] %}<span class="chip chip-accent">{{ t('badge_public') }}</span>{% endif %}
+          </div>
+          {% if deck['description'] %}<p class="muted">{{ deck['description'] }}</p>{% endif %}
+          <p class="stats">
+            <span>{{ t('label_cards') }}: <strong>{{ deck['card_count'] }}</strong></span>
+            <span>{{ t('label_due') }}: <strong>{{ deck['due_count'] }}</strong></span>
+          </p>
+          <div class="actions">
+            <a class="btn btn-small" href="{{ url_for('study.study', deck_id=deck['id']) }}">&#9654; {{ t('btn_study') }}</a>
+            <a class="btn btn-small btn-ghost" href="{{ url_for('decks.deck_detail', deck_id=deck['id']) }}">{{ t('btn_open') }}</a>
+            <a class="btn btn-small btn-ghost" href="{{ url_for('decks.deck_edit', deck_id=deck['id']) }}">{{ t('btn_edit') }}</a>
+            <form method="post" action="{{ url_for('decks.deck_delete', deck_id=deck['id']) }}"
+                  class="inline-form" data-undo="inline" data-undo-target=".deck-card">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-small btn-danger">{{ t('btn_delete') }}</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

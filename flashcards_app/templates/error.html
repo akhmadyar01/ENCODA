@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel narrow center">
+  <h1>{{ t(title_key) }}</h1>
+  <p>{{ t(text_key) }}</p>
+  <a class="btn" href="{{ url_for('main.index') }}">{{ t('home') }}</a>
+</section>
+{% endblock %}
